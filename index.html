@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>نسخة تجريبية — بطاقة ولاء كافيه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#04170f;
+    --bg2:#07231a;
+    --card:#0a2e20;
+    --card2:#0e3d2a;
+    --line:rgba(232,200,122,.22);
+    --gold:#e8c87a;
+    --gold2:#c99b45;
+    --cream:#f5efe0;
+    --muted:#a9c4b4;
+    --input:#06231a;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    min-height:100dvh;
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(560px 380px at 85% -60px, rgba(232,200,122,.16), transparent 65%),
+      radial-gradient(700px 520px at -10% 30%, rgba(20,83,45,.55), transparent 65%),
+      linear-gradient(180deg, var(--bg2), var(--bg) 70%);
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{ width:min(480px,100%); margin:0 auto; }
+
+  /* ---------- header ---------- */
+  header{ text-align:center; padding:6px 0 18px; }
+  .badge{
+    display:inline-block; padding:4px 16px; border-radius:999px;
+    border:1px solid var(--line); color:var(--gold);
+    font-size:.85rem; font-weight:700; letter-spacing:.02em;
+    background:rgba(232,200,122,.07);
+  }
+  h1{
+    margin:12px 0 2px; font-size:2.5rem; line-height:1.15; font-weight:900;
+  }
+  h1 .cup{ display:inline-block; vertical-align:-4px; margin-inline-end:8px; color:var(--gold); }
+  .subtitle{ margin:0; color:var(--muted); font-size:1.05rem; font-weight:600; }
+  .owner{
+    margin:12px auto 0; display:none; width:fit-content; max-width:100%;
+    padding:6px 16px; border-radius:999px; background:rgba(245,239,224,.08);
+    border:1px solid rgba(245,239,224,.14); font-weight:700; font-size:.95rem;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .owner.show{ display:block; }
+  .owner b{ color:var(--gold); }
+
+  /* ---------- loyalty card ---------- */
+  .card{
+    background:linear-gradient(160deg, var(--card2), var(--card) 55%, #082a1d);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:22px 20px 20px;
+    box-shadow:0 24px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(245,239,224,.08);
+  }
+  .stamps-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-bottom:14px;
+  }
+  .stamps-head h2{ margin:0; font-size:1.15rem; font-weight:800; }
+  .count{ color:var(--gold); font-weight:800; font-size:1rem; white-space:nowrap; }
+  .stamps{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+    list-style:none; margin:0; padding:0;
+  }
+  .stamp{
+    aspect-ratio:1; border-radius:50%;
+    display:grid; place-items:center;
+    border:2px dashed rgba(232,200,122,.4);
+    background:rgba(4,23,15,.45);
+    color:rgba(232,200,122,.35);
+    transition:background .35s ease, color .35s ease, border-color .35s ease;
+  }
+  .stamp svg{ width:44%; height:44%; }
+  .stamp.filled{
+    border:2px solid var(--gold2);
+    background:radial-gradient(circle at 32% 28%, #f3dc9f, var(--gold) 55%, var(--gold2));
+    color:#3a2a08;
+    box-shadow:0 8px 18px rgba(201,155,69,.35);
+    animation:pop .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pop{ 0%{ transform:scale(.6) rotate(-14deg);} 100%{ transform:scale(1) rotate(0);} }
+  .progress{
+    height:8px; border-radius:999px; margin:18px 2px 4px;
+    background:rgba(4,23,15,.6); overflow:hidden;
+  }
+  .progress > i{
+    display:block; height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg, var(--gold2), var(--gold));
+    transition:width .5s ease;
+  }
+  .hint{ margin:6px 2px 0; color:var(--muted); font-size:.92rem; font-weight:600; text-align:center; }
+
+  /* ---------- reward ---------- */
+  .reward{
+    position:relative; margin-top:18px; border-radius:20px; overflow:hidden;
+    border:1px solid var(--line); aspect-ratio:16/10; background:#06231a;
+  }
+  .reward-art{
+    position:absolute; inset:0; width:100%; height:100%;
+    filter:blur(15px) saturate(.65) brightness(.8);
+    transform:scale(1.12);
+    transition:filter .9s ease, transform .9s ease;
+  }
+  .reward.unlocked .reward-art{ filter:blur(0) saturate(1) brightness(1); transform:scale(1); }
+  .reward-veil{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:8px; text-align:center;
+    padding:16px; background:linear-gradient(180deg, rgba(4,23,15,.18), rgba(4,23,15,.55));
+    transition:opacity .6s ease;
+  }
+  .reward.unlocked .reward-veil{ opacity:0; pointer-events:none; }
+  .lock{
+    width:58px; height:58px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(4,23,15,.72); border:1.5px solid var(--line); color:var(--gold);
+  }
+  .lock svg{ width:27px; height:27px; }
+  .reward-veil p{ margin:0; font-weight:800; font-size:1.1rem; text-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .reward-veil small{ color:#d8e6dc; font-weight:600; font-size:.92rem; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .reward-win{
+    position:absolute; inset-inline:0; bottom:0; padding:26px 16px 14px; text-align:center;
+    background:linear-gradient(180deg, transparent, rgba(4,23,15,.88) 55%);
+    opacity:0; transform:translateY(8px); transition:opacity .6s ease .25s, transform .6s ease .25s;
+    pointer-events:none;
+  }
+  .reward.unlocked .reward-win{ opacity:1; transform:none; }
+  .reward-win p{ margin:0; font-size:1.25rem; font-weight:900; color:var(--gold); }
+  .reward-win small{ color:var(--cream); font-weight:600; }
+  .confetti{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .confetti i{
+    position:absolute; top:-12px; width:8px; height:12px; border-radius:2px;
+    animation:fall 1.9s ease-in forwards;
+  }
+  @keyframes fall{ to{ transform:translateY(340px) rotate(560deg); opacity:0; } }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; min-height:56px; margin-top:18px; padding:12px 20px;
+    border:0; border-radius:16px; cursor:pointer;
+    font-family:inherit; font-size:1.15rem; font-weight:900;
+    color:#2c2005; background:linear-gradient(180deg,#f0d48c,var(--gold) 55%,var(--gold2));
+    box-shadow:0 12px 26px rgba(201,155,69,.32);
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:hover{ filter:brightness(1.05); }
+  .btn:active{ transform:scale(.985); }
+  .btn svg{ width:24px; height:24px; flex:none; }
+  .btn:focus-visible, input:focus-visible{ outline:3px solid rgba(232,200,122,.65); outline-offset:2px; }
+
+  /* ---------- login ---------- */
+  .login{
+    margin-top:22px; padding:22px 20px 20px; border-radius:26px;
+    background:rgba(10,46,32,.55); border:1px solid rgba(245,239,224,.1);
+  }
+  .login h2{ margin:0 0 4px; font-size:1.25rem; font-weight:900; }
+  .login .sub{ margin:0 0 16px; color:var(--muted); font-weight:600; font-size:.95rem; }
+  label{ display:block; margin-bottom:14px; font-weight:800; font-size:.98rem; }
+  .field{ display:block; position:relative; margin-top:7px; }
+  .field svg{
+    position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%);
+    width:21px; height:21px; color:var(--muted); pointer-events:none;
+  }
+  input{
+    width:100%; min-height:54px; padding:12px 46px 12px 14px;
+    border-radius:14px; border:1.5px solid rgba(245,239,224,.16);
+    background:var(--input); color:var(--cream);
+    font-family:inherit; font-size:1.05rem; font-weight:600;
+  }
+  input::placeholder{ color:#7d9a89; font-weight:500; }
+  input[dir="ltr"]{ text-align:right; letter-spacing:.04em; }
+  .login .btn{ margin-top:4px; min-height:54px; font-size:1.08rem; }
+  .msg{ min-height:1.5em; margin:12px 2px 0; text-align:center; font-weight:700; font-size:.96rem; }
+  .msg.err{ color:#f0a8a0; }
+  .msg.ok{ color:var(--gold); }
+  .switch{
+    display:none; margin:2px auto 0; padding:10px 16px; min-height:44px;
+    background:none; border:0; cursor:pointer; font-family:inherit;
+    color:var(--muted); font-size:.95rem; font-weight:700; text-decoration:underline;
+    text-underline-offset:4px;
+  }
+  .switch.show{ display:block; }
+
+  footer{ text-align:center; color:#6f8d7c; font-weight:600; font-size:.88rem; margin-top:20px; }
+
+  @media (min-width:640px){
+    body{ padding-top:36px; }
+    h1{ font-size:2.9rem; }
+    .stamps{ grid-template-columns:repeat(6,1fr); gap:12px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- icon set -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bean" viewBox="0 0 24 24">
+    <ellipse cx="12" cy="12" rx="6.6" ry="9" transform="rotate(18 12 12)" fill="currentColor"/>
+    <path d="M8.6 4.4c3.4 4.6-.6 9.8 4.6 15" fill="none" stroke="#0a2e20" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24">
+    <path d="M4 9h13v5.2A5.8 5.8 0 0 1 11.2 20h-1.4A5.8 5.8 0 0 1 4 14.2V9Z" fill="currentColor"/>
+    <path d="M17 10.2h1.6a3.1 3.1 0 0 1 0 6.2H17" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M8 3.2c-.9 1.3.9 1.9 0 3.2M12.4 3.2c-.9 1.3.9 1.9 0 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24">
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2.4" fill="currentColor"/>
+    <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <circle cx="12" cy="15.2" r="1.7" fill="#06231a"/>
+  </symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24">
+    <rect x="4" y="10" width="16" height="4" rx="1" fill="currentColor"/>
+    <path d="M5.5 14v6.5h13V14M12 10v10.5" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M12 10c-4.5 0-5.4-4.6-2.7-5.4C11.6 4 12 7.6 12 10Zm0 0c4.5 0 5.4-4.6 2.7-5.4C12.4 4 12 7.6 12 10Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="3.8" fill="currentColor"/>
+    <path d="M4.6 20.2c1.2-3.6 4-5.2 7.4-5.2s6.2 1.6 7.4 5.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <path d="M6.6 3.5h3l1.5 4.4-2 1.7a12.6 12.6 0 0 0 5.3 5.3l1.7-2 4.4 1.5v3a2 2 0 0 1-2.1 2C10.6 18.9 5.1 13.4 4.6 5.6a2 2 0 0 1 2-2.1Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24">
+    <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3M4.4 12H8m-3.6 0V8.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<main class="wrap">
+  <header>
+    <span class="badge">نسخة تجريبية</span>
+    <h1><span class="cup"><svg width="38" height="38" aria-hidden="true"><use href="#i-cup"/></svg></span>كافيه</h1>
+    <p class="subtitle">بطاقة الولاء الإلكترونية</p>
+    <p class="owner" id="owner"></p>
+  </header>
+
+  <!-- loyalty card: stamps on top, reward below -->
+  <section class="card" aria-label="بطاقة الولاء">
+    <div class="stamps-head">
+      <h2>أختامك</h2>
+      <span class="count" id="count">٠ من ٦</span>
+    </div>
+
+    <ul class="stamps" id="stamps" aria-label="ستة أختام"></ul>
+
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <p class="hint" id="hint">كل زيارة = ختم واحد، واكتمال الستة يفتح مكافأتك</p>
+
+    <div class="reward" id="reward">
+      <!-- reward picture: coffee cup illustration, blurred until unlocked -->
+      <svg class="reward-art" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="صورة مكافأة: فنجان قهوة">
+        <defs>
+          <radialGradient id="rbg" cx="50%" cy="38%" r="80%">
+            <stop offset="0%" stop-color="#175c3a"/>
+            <stop offset="60%" stop-color="#0d3d28"/>
+            <stop offset="100%" stop-color="#06231a"/>
+          </radialGradient>
+          <linearGradient id="cupg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fdf8ec"/>
+            <stop offset="100%" stop-color="#e7d9b8"/>
+          </linearGradient>
+          <radialGradient id="coffeeg" cx="42%" cy="40%" r="75%">
+            <stop offset="0%" stop-color="#8a5a33"/>
+            <stop offset="70%" stop-color="#5d3a1e"/>
+            <stop offset="100%" stop-color="#42260f"/>
+          </radialGradient>
+        </defs>
+        <rect width="640" height="400" fill="url(#rbg)"/>
+        <circle cx="320" cy="196" r="152" fill="none" stroke="#e8c87a" stroke-width="2" opacity=".35"/>
+        <circle cx="320" cy="196" r="126" fill="rgba(232,200,122,.08)"/>
+        <g fill="#e8c87a" opacity=".5">
+          <circle cx="96" cy="84" r="4"/><circle cx="548" cy="70" r="5"/>
+          <circle cx="584" cy="300" r="4"/><circle cx="62" cy="316" r="5"/>
+          <circle cx="150" cy="352" r="3.5"/><circle cx="492" cy="352" r="3.5"/>
+        </g>
+        <!-- steam -->
+        <g fill="none" stroke="#f5efe0" stroke-width="9" stroke-linecap="round" opacity=".75">
+          <path d="M272 58c-14 20 14 28 0 50"/>
+          <path d="M320 48c-14 20 14 28 0 50"/>
+          <path d="M368 58c-14 20 14 28 0 50"/>
+        </g>
+        <!-- handle -->
+        <path d="M428 168h26a44 44 0 0 1 0 88h-34" fill="none" stroke="url(#cupg)" stroke-width="24"/>
+        <!-- cup body -->
+        <path d="M212 146h216l-16 118a34 34 0 0 1-34 30h-116a34 34 0 0 1-34-30l-16-118Z" fill="url(#cupg)"/>
+        <path d="M212 146h216l-4 30H216l-4-30Z" fill="#e8c87a" opacity=".55"/>
+        <!-- coffee surface -->
+        <ellipse cx="320" cy="146" rx="108" ry="17" fill="url(#coffeeg)"/>
+        <path d="M320 132c14 9 14 19 0 28-14-9-14-19 0-28Z" fill="#e9d3a8" opacity=".9"/>
+        <circle cx="320" cy="146" r="4.5" fill="#e9d3a8"/>
+        <!-- bean on cup -->
+        <g transform="translate(320 222) rotate(18)">
+          <ellipse rx="17" ry="23" fill="#0e3d2a"/>
+          <path d="M-7-19c9 12-4 24 7 38" fill="none" stroke="#e8c87a" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <!-- saucer -->
+        <ellipse cx="320" cy="316" rx="158" ry="24" fill="#0a2e20"/>
+        <ellipse cx="320" cy="309" rx="158" ry="24" fill="url(#cupg)"/>
+        <ellipse cx="320" cy="309" rx="96" ry="13" fill="#d9c69c"/>
+        <!-- scattered beans -->
+        <g fill="#3c2410">
+          <g transform="translate(128 292) rotate(-24)"><ellipse rx="14" ry="19"/><path d="M-6-16c8 10-3 20 6 32" fill="none" stroke="#8a5a33" stroke-width="3.4" stroke-linecap="round"/></g>
+          <g transform="translate(512 288) rotate(30)"><ellipse rx="14" ry="19"/><path d="M-6-16c8 10-3 20 6 32" fill="none" stroke="#8a5a33" stroke-width="3.4" stroke-linecap="round"/></g>
+          <g transform="translate(168 330) rotate(12)"><ellipse rx="11" ry="15"/><path d="M-5-12c6 8-2 16 5 25" fill="none" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/></g>
+        </g>
+      </svg>
+
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+      <div class="reward-veil" id="veil">
+        <span class="lock"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
+        <p>مكافأتك مقفولة</p>
+        <small id="veilText">أكمل ٦ أختام عشان تنفتح</small>
+      </div>
+
+      <div class="reward-win">
+        <p>مبروك! انفتحت مكافأتك</p>
+        <small>ورّي البطاقة للكاشير واستلم مكافأتك المجانية</small>
+      </div>
+    </div>
+
+    <button class="btn" id="addBtn" type="button">
+      <svg aria-hidden="true"><use href="#i-plus"/></svg>
+      <span id="addLabel">إضافة ختم</span>
+    </button>
+  </section>
+
+  <!-- login below the card -->
+  <section class="login" aria-label="تسجيل الدخول">
+    <h2>تسجيل الدخول</h2>
+    <p class="sub">ادخل اسمك ورقم جوالك عشان ترجع لبطاقتك في أي وقت</p>
+    <form id="loginForm" novalidate>
+      <label>
+        اسمك
+        <span class="field">
+          <svg aria-hidden="true"><use href="#i-user"/></svg>
+          <input id="nameInput" type="text" autocomplete="name" placeholder="مثال: محمد" />
+        </span>
+      </label>
+      <label>
+        رقم جوالك
+        <span class="field">
+          <svg aria-hidden="true"><use href="#i-phone"/></svg>
+          <input id="phoneInput" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" placeholder="9XXXXXXX" />
+        </span>
+      </label>
+      <button class="btn" type="submit">دخول</button>
+    </form>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <button class="switch" id="switchBtn" type="button">تسجيل الدخول برقم ثاني</button>
+  </section>
+
+  <footer>نسخة تجريبية — بطاقة ولاء إلكترونية للكافيهات</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var TOTAL = 6;
+  var AR = ["٠","١","٢","٣","٤","٥","٦"];
+  var stampsEl = document.getElementById("stamps");
+  var countEl = document.getElementById("count");
+  var barEl = document.getElementById("bar");
+  var hintEl = document.getElementById("hint");
+  var rewardEl = document.getElementById("reward");
+  var veilText = document.getElementById("veilText");
+  var addBtn = document.getElementById("addBtn");
+  var addLabel = document.getElementById("addLabel");
+  var ownerEl = document.getElementById("owner");
+  var form = document.getElementById("loginForm");
+  var nameInput = document.getElementById("nameInput");
+  var phoneInput = document.getElementById("phoneInput");
+  var msgEl = document.getElementById("msg");
+  var switchBtn = document.getElementById("switchBtn");
+  var confettiEl = document.getElementById("confetti");
+
+  // Demo state lives in memory for this session only.
+  var users = {};        // phone -> { name, stamps }
+  var currentPhone = null;
+  var stamps = 0;
+
+  for (var i = 0; i < TOTAL; i++) {
+    var li = document.createElement("li");
+    li.className = "stamp";
+    li.innerHTML = '<svg aria-hidden="true"><use href="#i-bean"/></svg>';
+    stampsEl.appendChild(li);
+  }
+  var stampEls = stampsEl.children;
+
+  function save() {
+    if (currentPhone && users[currentPhone]) users[currentPhone].stamps = stamps;
+  }
+
+  function render() {
+    for (var i = 0; i < TOTAL; i++) {
+      var filled = i < stamps;
+      if (filled && !stampEls[i].classList.contains("filled")) {
+        stampEls[i].classList.remove("filled");
+        void stampEls[i].offsetWidth; // restart pop animation
+      }
+      stampEls[i].classList.toggle("filled", filled);
+      stampEls[i].setAttribute("aria-label", filled ? "ختم مكتمل" : "ختم فاضي");
+    }
+    countEl.textContent = AR[stamps] + " من " + AR[TOTAL];
+    barEl.style.width = (stamps / TOTAL * 100) + "%";
+    var done = stamps >= TOTAL;
+    rewardEl.classList.toggle("unlocked", done);
+    if (done) {
+      hintEl.textContent = "اكتملت بطاقتك، مكافأتك جاهزة";
+      addLabel.textContent = "استبدال المكافأة وبدء بطاقة جديدة";
+    } else {
+      var left = TOTAL - stamps;
+      hintEl.textContent = stamps === 0
+        ? "كل زيارة = ختم واحد، واكتمال الستة يفتح مكافأتك"
+        : "باقي لك " + AR[left] + (left === 1 ? " ختم واحد" : " أختام") + " على المكافأة";
+      veilText.textContent = "باقي " + AR[left] + (left === 1 ? " ختم واحد" : " أختام") + " وتنفتح";
+      addLabel.textContent = "إضافة ختم";
+    }
+    addBtn.querySelector("use").setAttribute("href", done ? "#i-restart" : "#i-plus");
+  }
+
+  function burst() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colors = ["#e8c87a", "#f5efe0", "#3fae72", "#c99b45"];
+    confettiEl.innerHTML = "";
+    for (var i = 0; i < 36; i++) {
+      var p = document.createElement("i");
+      p.style.left = (Math.random() * 96) + "%";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDelay = (Math.random() * 0.45) + "s";
+      p.style.transform = "rotate(" + (Math.random() * 180) + "deg)";
+      confettiEl.appendChild(p);
+    }
+    setTimeout(function () { confettiEl.innerHTML = ""; }, 2800);
+  }
+
+  addBtn.addEventListener("click", function () {
+    if (stamps >= TOTAL) {
+      stamps = 0;               // redeem reward, start a fresh card
+      save();
+      render();
+      return;
+    }
+    stamps++;
+    save();
+    render();
+    if (stamps >= TOTAL) burst();
+  });
+
+  function setMsg(text, kind) {
+    msgEl.textContent = text;
+    msgEl.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = nameInput.value.trim();
+    var phone = phoneInput.value.replace(/[\s\-()]/g, "");
+    if (!name) { setMsg("اكتب اسمك أول", "err"); nameInput.focus(); return; }
+    if (!/^\+?\d{8,15}$/.test(phone)) {
+      setMsg("اكتب رقم جوال صحيح، ٨ أرقام على الأقل", "err");
+      phoneInput.focus();
+      return;
+    }
+    if (users[phone]) {
+      stamps = users[phone].stamps;           // returning: restore their card
+      users[phone].name = name;
+      setMsg("أهلاً بعودتك يا " + name + "، رجعنا لك بطاقتك", "ok");
+    } else {
+      users[phone] = { name: name, stamps: stamps };  // new: keep current stamps
+      setMsg("أهلاً يا " + name + "، بطاقتك صارت مربوطة برقمك", "ok");
+    }
+    currentPhone = phone;
+    ownerEl.innerHTML = "بطاقة <b></b>";
+    ownerEl.querySelector("b").textContent = name;
+    ownerEl.classList.add("show");
+    switchBtn.classList.add("show");
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  switchBtn.addEventListener("click", function () {
+    save();
+    currentPhone = null;
+    stamps = 0;
+    ownerEl.classList.remove("show");
+    switchBtn.classList.remove("show");
+    nameInput.value = "";
+    phoneInput.value = "";
+    setMsg("", "");
+    render();
+    nameInput.focus();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
